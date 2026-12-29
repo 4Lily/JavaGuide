@@ -81,6 +81,19 @@ export function extractRecords(url, html) {
     .find("h2,h3,h4,h5,h6,p,li,td,blockquote")
     .each((index, element) => {
       const tag = element.name;
+      // 段落会单独收录，避免重复索引整段引用或把多个段落拼成一条记录。
+      if (
+        tag === "blockquote" &&
+        element.children.every(
+          (child) =>
+            child.name === "p" ||
+            child.type === "comment" ||
+            (child.type === "text" && !child.data.trim()),
+        )
+      ) {
+        return;
+      }
+
       const content = $(element).text().replace(/\s+/g, " ").trim();
 
       if (!content) {

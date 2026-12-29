@@ -53,3 +53,25 @@ test("旧介绍不收录，知识星球搜索词指向 CGuide 老球友权益小
   assert.equal(records[3].url, records[2].url);
   assert.ok(records[2].weight.pageRank > records[3].weight.pageRank);
 });
+
+test("引用块按段落收录，保留锚点和纯文本引用", () => {
+  const url = "https://javaguide.cn/java/io/io-basis.html";
+  const records = extractRecords(
+    url,
+    page(`
+      <blockquote id="提示"><p>读取失败</p></blockquote>
+      <blockquote><p>第一段</p><p>第二段</p></blockquote>
+      <blockquote>纯文本引用</blockquote>
+    `),
+  );
+
+  assert.deepEqual(
+    records.slice(1).map(({ content, anchor }) => [content, anchor]),
+    [
+      ["读取失败", "提示"],
+      ["第一段", null],
+      ["第二段", null],
+      ["纯文本引用", null],
+    ],
+  );
+});
